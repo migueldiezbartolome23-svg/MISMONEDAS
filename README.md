@@ -6,7 +6,7 @@ App web para controlar una colección de monedas de euro y saber al momento si t
 
 | Pestaña | Para qué sirve |
 |---|---|
-| 🔍 Buscar | Buscar por país, valor y año. Con los tres responde sí o no; con menos, lista las que tienes (hace falta al menos país o año). |
+| 🔍 Buscar | Buscar por país, valor y año. Con los tres responde sí o no; con menos, lista las que tienes (hace falta al menos país o año). Los resultados salen con la cara de la moneda. |
 | 2 € países | Caras nacionales de 2 € por país y año, y conmemorativas por temática. |
 | España | Monedas de España de 1 céntimo a 2 €, por año. |
 | Por tipo | Diseños de 1 céntimo a 1 € de todos los países, sin año. |

@@ -113,16 +113,23 @@ function extras(c,out){
 function search(out){
  const{c,v,y}=q;if(!c&&!y){out.append(el('p','Elige al menos un país o un año.'));return}
  const found=[];
+ const add=(k,a,d,t)=>found.push({k,a,d,t});
  (c?[c]:names).forEach(k=>{
   Object.keys(data[k]?.o||{}).forEach(key=>{
-   if(key[0]=='c'){const m=K.find(z=>z[0]==key.slice(2));if(m&&(v===''||v=='7')&&(!y||y==m[2]))found.push(`${C[k][0]} · 2 € · ${m[2]} · ${m[4]}`)}
-   else if(key[0]=='t'){const[a,s]=key.slice(1).split('_');if(!y&&(v===''||v==a)){const d=designs(k,+a).find(d=>d[0]==s);if(d)found.push(`${C[k][0]} · ${V[a]} · ${d[2]} (sin año)`)}}
-   else{const[a,yr]=key.split('_');if((v===''||v==a)&&(!y||y==yr))found.push(`${C[k][0]} · ${V[a]} · ${yr}`)}});
-  if(v===''||v=='7')(data[k]?.x||[]).forEach(x=>{if(!y||y==x.y)found.push(`${C[k][0]} · 2 € · ${x.y} · ${x.n}`)});
+   if(key[0]=='c'){const m=K.find(z=>z[0]==key.slice(2));if(m&&(v===''||v=='7')&&(!y||y==m[2]))add(k,'c',[m[0],0,m[4]],`${C[k][0]} · 2 € · ${m[2]} · ${m[4]}`)}
+   else if(key[0]=='t'){const[a,s]=key.slice(1).split('_');if(!y&&(v===''||v==a)){const d=designs(k,+a).find(d=>d[0]==s);if(d)add(k,+a,d,`${C[k][0]} · ${V[a]} · ${d[2]} (sin año)`)}}
+   else{const[a,yr]=key.split('_');if((v===''||v==a)&&(!y||y==yr))add(k,+a,designs(k,+a).find(d=>yr>=d[0]&&yr<=d[1]),`${C[k][0]} · ${V[a]} · ${yr}`)}});
+  if(v===''||v=='7')(data[k]?.x||[]).forEach(x=>{if(!y||y==x.y)add(k,'x',[`${x.y}_${x.n}`.replaceAll('/','-'),0,x.n],`${C[k][0]} · 2 € · ${x.y} · ${x.n}`)});
  });
- if(c&&v!==''&&y)out.append(el('h1',found.length?'✅ SÍ la tienes':'❌ NO la tienes'));
+ const exacta=c&&v!==''&&y;
+ if(exacta)out.append(el('h1',found.length?'✅ SÍ la tienes':'❌ NO la tienes'));
  else out.append(el('p',found.length+' monedas que tienes'));
- found.sort().forEach(f=>out.append(el('div',f,'card')));
+ const fila=f=>{const box=el('div',null,'card'),h=el('div',null,'head');if(f.d)h.append(coin(f.k,f.a,f.d));h.append(el('div',f.t));box.append(h);out.append(box)};
+ found.sort((a,b)=>a.t.localeCompare(b.t)).forEach(fila);
+ if(exacta&&!found.length){
+  designs(c,+v).filter(d=>y>=d[0]&&y<=d[1]).forEach(d=>fila({k:c,a:+v,d,t:`${C[c][0]} · ${V[v]} · ${y} · ${d[2]}`}));
+  if(v=='7')K.filter(z=>z[1]==c&&z[2]==y).forEach(z=>fila({k:c,a:'c',d:[z[0],0,z[4]],t:`Conmemorativa ${y} · ${z[4]}`}));
+ }
 }
 function progress(out){
  const S=['2 € por año','España 1 cént–1 € por año','Conmemorativas','Diseños 1 cént–1 € de otros países'],T=S.map(()=>[0,0]),per={};
@@ -168,7 +175,7 @@ draw();
  }catch{local()}
 })();
 </script><p style="text-align:center"><small>Conmemorativas: BCE. Años y tiradas: catálogo Eurodex / Wikipedia, CC BY-SA 4.0.</small></p><script>
-const VERSION='5';
+const VERSION='6';
 let vieja=false;
 async function revisar(){
  if(vieja)return;
