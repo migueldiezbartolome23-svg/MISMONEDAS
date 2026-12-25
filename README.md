@@ -24,9 +24,16 @@ App web para controlar una colección de monedas de euro y saber al momento si t
 - **Verde:** la tienes.
 - **Borde discontinuo:** no hay dato de tirada. Puede que no se acuñara para circulación, así que compruébalo.
 
-## Guardado
+## Guardado compartido (Firebase)
 
-La colección se guarda en tu cuenta. Si la app no puede acceder a ella, avisa con «Guardado solo en este dispositivo».
+Todos veis y modificáis la misma colección, sin usuarios, con un código.
+
+1. Crea la base de datos Firestore en modo producción.
+2. Pega tu `firebaseConfig` en `index.html`, donde pone `PEGA_AQUI`.
+3. Copia `firestore.rules` en Firestore → Reglas, cambiando `CAMBIA-ESTE-CODIGO` por un código largo.
+4. Sube `index.html` a Hosting y comparte el enlace y el código.
+
+Quien tenga el código puede cambiar o borrar todo. No lo escribas en el HTML. Sin configurar, la app guarda solo en el navegador.
 
 ## Datos y límites
 
