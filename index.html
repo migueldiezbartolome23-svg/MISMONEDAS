@@ -22,14 +22,11 @@ button,select,input{font:inherit;color:var(--t);background:var(--c);border:1px s
 .y.own{background:var(--ok);border-color:var(--ok);color:var(--bg)}.y{min-width:58px}
 small{color:var(--m)}
 </style></head><body><main>
-<h1>🪙 Mis euros</h1><small id="st">Cargando tu colección…</small>
+<h1 style="display:flex;align-items:center;gap:10px"><svg id="moneda" viewBox="0 0 64 64" width="64" height="64" role="img"><clipPath id="lleno"><rect id="nivel" x="0" y="64" width="64" height="64"/></clipPath><circle cx="32" cy="32" r="31" fill="#8a8f99"/><circle cx="32" cy="32" r="22" fill="#b9bdc5"/><g clip-path="url(#lleno)"><circle cx="32" cy="32" r="31" fill="#e2b33c"/><circle cx="32" cy="32" r="22" fill="#eef0f4"/></g><text id="pct" x="32" y="37" text-anchor="middle" font-size="14" font-weight="bold" fill="#163a7d">0%</text></svg>Mis euros</h1><small id="st">Cargando tu colección…</small>
 <div class="row" id="tabs"></div><div class="row" id="f"></div><div id="out"></div>
 </main><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-// PEGA AQUÍ la configuración de tu proyecto de Firebase
-const firebaseConfig={apiKey:'PEGA_AQUI',authDomain:'PEGA_AQUI',projectId:'PEGA_AQUI',appId:'PEGA_AQUI'};
-</script>
+<script src="config.js"></script>
 <script>
 const C={AD:['Andorra',2014,'Rebeco y quebrantahuesos|Santa Coloma|Casa de la Vall|Escudo'],
 AT:['Austria',2002,'Genciana|Edelweiss|Prímula|Catedral de San Esteban|Palacio Belvedere|Secesión de Viena|Mozart|Bertha von Suttner'],
@@ -130,11 +127,18 @@ function progress(out){
  });
  const line=(n,[a,b],big)=>{const e=el('div',null,'card'),m=el('progress');m.max=b||1;m.value=a;m.style.width='100%';
   e.append(el(big?'h1':'b',n),el('div',`${a} de ${b} · faltan ${b-a} · ${b?Math.floor(a*100/b):0}%`),m);out.append(e)};
- line('Total',T.reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]),true);
+ const total=T.reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);
+ line('Total',total,true);
  S.forEach((n,i)=>line(n,T[i]));
  out.append(el('h1','Por país'));names.forEach(c=>line(C[c][0],per[c]));
+ return total;
+}
+function moneda(){
+ const[a,b]=progress(document.createElement('div')),f=b?a/b:0,t=f>0&&f<.01?'<1%':Math.floor(f*100)+'%';
+ $('nivel').setAttribute('y',64-64*f);$('pct').textContent=t;$('moneda').setAttribute('aria-label','Llevas el '+t);
 }
 function draw(){
+ moneda();
  const tabs=$('tabs'),f=$('f'),out=$('out');tabs.replaceChildren();f.replaceChildren();out.replaceChildren();
  ['🔍 Buscar','2 € países','España','Por tipo','📊 Progreso'].forEach((n,i)=>tabs.append(el('button',n,i==tab?'on':'',()=>{tab=i;draw()})));
  const countries=names.map(k=>[k,C[k][0]]),vals=V.map((t,i)=>[i,t]);
@@ -157,4 +161,22 @@ draw();
   db.collection(path).onSnapshot(s=>{if(!ready&&s.metadata.fromCache&&!s.docs.length)return;try{localStorage.setItem('codigo',code)}catch{}s.docs.forEach(d=>take(d.id,d.data()));ready=true;$('st').textContent='Colección compartida cargada';draw()},()=>{try{localStorage.removeItem('codigo')}catch{}$('st').textContent='⚠️ Código incorrecto o sin permiso. Recarga la página.'});
  }catch{local()}
 })();
-</script><p style="text-align:center"><small>Conmemorativas: BCE. Años y tiradas: catálogo Eurodex / Wikipedia, CC BY-SA 4.0.</small></p></body></html>
+</script><p style="text-align:center"><small>Conmemorativas: BCE. Años y tiradas: catálogo Eurodex / Wikipedia, CC BY-SA 4.0.</small></p><script>
+const VERSION='3';
+let vieja=false;
+async function revisar(){
+ if(vieja)return;
+ try{
+  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const v=(await r.json()).version;if(v===VERSION)return;
+  vieja=true;document.querySelector('main').inert=true;
+  const d=document.createElement('div'),b=document.createElement('button');
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center';
+  b.textContent='Recargar';b.onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v));
+  d.append('Hay una versión nueva. Recarga para seguir usando la app.',b);document.body.append(d);
+ }catch{}
+}
+revisar();setInterval(revisar,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisar()});
+</script>
+</body></html>

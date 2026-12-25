@@ -29,9 +29,9 @@ App web para controlar una colección de monedas de euro y saber al momento si t
 Todos veis y modificáis la misma colección, sin usuarios, con un código.
 
 1. Crea la base de datos Firestore en modo producción.
-2. Pega tu `firebaseConfig` en `index.html`, donde pone `PEGA_AQUI`.
+2. `config.js` ya lleva la configuración del proyecto.
 3. Copia `firestore.rules` en Firestore → Reglas, cambiando `CAMBIA-ESTE-CODIGO` por un código largo.
-4. Sube `index.html` a Hosting y comparte el enlace y el código.
+4. Sube todos los archivos a Hosting y comparte el enlace y el código.
 
 Quien tenga el código puede cambiar o borrar todo. No lo escribas en el HTML. Sin configurar, la app guarda solo en el navegador.
 
@@ -49,3 +49,7 @@ Quien tenga el código puede cambiar o borrar todo. No lo escribas en el HTML. S
 - Control de monedas repetidas para intercambio.
 - Marcar las cecas alemanas por separado.
 - Copia de seguridad en Excel.
+
+## Actualizaciones
+
+En cada actualización, pon el mismo número nuevo en `VERSION` (dentro de `index.html`) y en `version.json`. Las apps abiertas se bloquean en un minuto como máximo, hasta que se pulse Recargar.
